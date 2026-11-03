@@ -1,8 +1,7 @@
-using SixLabors.ImageSharp;
 
+using SixLabors.ImageSharp;
 public class VerifyFileService
 {
-
     private readonly IWebHostEnvironment environment;
 
     public VerifyFileService(IWebHostEnvironment environment) 
@@ -10,7 +9,7 @@ public class VerifyFileService
         this.environment = environment;
     }
 
-    public async Task<List<string>> VerifyFile(int UsersProductsId, List<IFormFile> photos) 
+    public async Task<List<string>> VerifyFile(int UsersProductsId, List<IFormFile> photos, List<string> FailPhoto) 
     {
         if (photos.Count > 4)
         {
@@ -30,7 +29,7 @@ public class VerifyFileService
         }  
 
         string FolderPath = Path.Combine(
-            environment.ContentRootPath,
+            environment.WebRootPath,
             "A_USERS_PHOTOS",
             $"property_{UsersProductsId}"
         );
@@ -54,13 +53,15 @@ public class VerifyFileService
 
             string filePath = Path.Combine(FolderPath, fileName);
 
-            await using FileStream stream = new FileStream(
+            await using(FileStream stream = new FileStream(
                 filePath,
                 FileMode.CreateNew,
                 FileAccess.Write
-            );
-
-            await photo.CopyToAsync(stream);
+            ))
+            {
+                FailPhoto.Add(filePath);
+                await photo.CopyToAsync(stream);   
+            }
 
             try
             {
@@ -73,8 +74,6 @@ public class VerifyFileService
                 Err is NotSupportedException
             )
             {
-                File.Delete(filePath);
-
                 throw new AppErr(400, "The uploaded file is not a valid image format");
             }
          
@@ -86,12 +85,3 @@ public class VerifyFileService
         return saves;
     }
 }
-
-
-
-
-
-
-
-
-

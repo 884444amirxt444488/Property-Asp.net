@@ -5,6 +5,6 @@ public class UsersProductsOutPutsDto
     public string Description {get; set;} = string.Empty;
     public string Address {get; set;} = string.Empty;
     public DateTime Created_at {get; set;} = DateTime.UtcNow;
-    public string Photo_address {get; set;} = string.Empty;
+    public List<string> Photo_address {get; set;} = new();
 
 }

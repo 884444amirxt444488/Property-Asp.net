@@ -1,3 +1,4 @@
+
 namespace Shop_project_cs.Dtos.AuthDtos;
 
 using System.ComponentModel.DataAnnotations;
@@ -22,7 +23,6 @@ public class EditDto
         }
     }
 }
-
 
 
 

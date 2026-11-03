@@ -7,9 +7,6 @@ using System.ComponentModel.DataAnnotations;
 public class AddUserProductDto
 {
     [Required]
-    [Range(1, 1000000000)]
-    public int UserId {get; set;} = 0;
-    [Required]
     [Range(typeof(decimal), "0.01", "9999999999999999")]
     public decimal Price {get; set;} = 0;
     [Required]

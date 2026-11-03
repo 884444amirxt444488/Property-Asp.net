@@ -22,6 +22,9 @@ builder.Services.AddScoped<DataBase>();
 builder.Services.AddScoped<EmailServices>();
 builder.Services.AddScoped<Jwt>();
 builder.Services.AddScoped<Auth>();
+builder.Services.AddScoped<VerifyFileService>();
+builder.Services.AddScoped<Users_Products>();
+
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
 {
@@ -65,8 +68,8 @@ App.UseRateLimiter();
 App.UseAuthentication();
 App.UseAuthorization();
 
+App.UseStaticFiles();
+
 App.MapControllers();
 
 App.Run();
-
-
