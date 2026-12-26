@@ -1,31 +1,18 @@
-# Build outputs
+# Build
 bin/
 obj/
 
-# User-specific files
+# Visual Studio
 .vs/
 *.user
 *.suo
 
-# Secrets and local configuration
-.env
-.env.*
-!.env.example
+# Secrets
 appsettings.Development.json
-appsettings.json
-secrets.json
-
-
-# Logs
-*.log
+.env
 
 # IDE
 .idea/
-.vscode/
 
-# OS files
-.DS_Store
-Thumbs.db
-
-# Uploaded property images (if stored locally)
-uploads/
+# Logs
+*.log

@@ -1,13 +1,27 @@
-namespace Shop_project_cs.Dtos.AuthDtos;
+
+
 
 using System.ComponentModel.DataAnnotations;
 
 public class LoginDto
 {
-    [Required]
-    [StringLength(8, MinimumLength =4, ErrorMessage ="Username must be between 4, 8 character")]
-    public string Username {get; set;} = string.Empty;
-    [Required]
-    [StringLength(16, MinimumLength =8, ErrorMessage ="Password must be between 8, 16 character")]
+    private string _email = string.Empty;
+
+
+    [Required(ErrorMessage ="ایمیل ضروری است")]
+    [MinLength(10, ErrorMessage ="ایمیل نمی تواند کمتر از 10 کاراکتر باشد")]
+    [MaxLength(200, ErrorMessage ="ایمیل نمی تواند بیشتر از 200 کاراکتر باشد")]
+    [EmailAddress(ErrorMessage ="شکل ایمیل نا معتبر است")]
+    [RegularExpression(@"^[a-zA-Z0-9._%+-]+@gmail.com{10,200}", ErrorMessage ="شکل ایمیل نامعتبر است")]
+    public string Email {get => _email; set => _email = value?.Trim().ToLowerInvariant() ?? string.Empty;}
+    [Required(ErrorMessage ="پسورد ضروری است")]
+    [MinLength(8, ErrorMessage ="رمز عبور نمی تواند کمتر از 8 کاراکتر باشد")]
+    [MaxLength(32, ErrorMessage ="رمز عبور نمی تواند بیشتر از 32 کاراکتر باشد")]
+    [RegularExpression(@"^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,32}$", ErrorMessage ="رمز عبور باید شامل حروف کوچک, بزرگ, عدد و حروف خاص مثل * باشد")]
     public string Password {get; set;} = string.Empty;
 }
+
+
+
+
+

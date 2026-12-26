@@ -1,75 +1,41 @@
-
-using System.Text;
-using Microsoft.AspNetCore.Authentication.JwtBearer;
-using Microsoft.AspNetCore.RateLimiting;
-using Microsoft.IdentityModel.Tokens;
-
 var builder = WebApplication.CreateBuilder(args);
 
-builder.Services.AddControllers(options =>
+// Add services to the container.
+// Learn more about configuring OpenAPI at https://aka.ms/aspnet/openapi
+builder.Services.AddOpenApi();
+
+var app = builder.Build();
+
+// Configure the HTTP request pipeline.
+if (app.Environment.IsDevelopment())
 {
-    options.ModelBinderProviders.Insert(
-        0, 
-        new TrimAllModelBinder()
-    );
-}).AddJsonOptions(options =>
+    app.MapOpenApi();
+}
+
+app.UseHttpsRedirection();
+
+var summaries = new[]
 {
-    options.JsonSerializerOptions.Converters.Add(
-        new TrimJsonModel()
-    );
-});
-builder.Services.AddScoped<DataBase>();
-builder.Services.AddScoped<EmailServices>();
-builder.Services.AddScoped<Jwt>();
-builder.Services.AddScoped<Auth>();
-builder.Services.AddScoped<VerifyFileService>();
-builder.Services.AddScoped<Users_Products>();
+    "Freezing", "Bracing", "Chilly", "Cool", "Mild", "Warm", "Balmy", "Hot", "Sweltering", "Scorching"
+};
 
-
-builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme).AddJwtBearer(options =>
+app.MapGet("/weatherforecast", () =>
 {
-    options.MapInboundClaims = false;
+    var forecast =  Enumerable.Range(1, 5).Select(index =>
+        new WeatherForecast
+        (
+            DateOnly.FromDateTime(DateTime.Now.AddDays(index)),
+            Random.Shared.Next(-20, 55),
+            summaries[Random.Shared.Next(summaries.Length)]
+        ))
+        .ToArray();
+    return forecast;
+})
+.WithName("GetWeatherForecast");
 
-    options.TokenValidationParameters = new TokenValidationParameters()
-    {
-        ValidateIssuer = true,
-        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+app.Run();
 
-        ValidateAudience = true,
-        ValidAudience = builder.Configuration["Jwt:Audince"],
-
-        ValidateLifetime = true,
-
-        ValidateIssuerSigningKey = true,
-        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(builder.Configuration["Jwt:Key"]!)),
-
-        ClockSkew = TimeSpan.Zero
-    };
-});
-
-builder.Services.AddRateLimiter(options =>
+record WeatherForecast(DateOnly Date, int TemperatureC, string? Summary)
 {
-    options.RejectionStatusCode = StatusCodes.Status429TooManyRequests;
-
-    options.AddFixedWindowLimiter("LoginLimiter", limiter =>
-    {
-        limiter.PermitLimit = 8;
-        limiter.Window = TimeSpan.FromMinutes(1);
-        limiter.QueueLimit = 0;
-        limiter.AutoReplenishment = true;
-    });
-});
-
-var App = builder.Build();
-
-App.UseRouting();
-App.UseRateLimiter();
-
-App.UseAuthentication();
-App.UseAuthorization();
-
-App.UseStaticFiles();
-
-App.MapControllers();
-
-App.Run();
+    public int TemperatureF => 32 + (int)(TemperatureC / 0.5556);
+}

@@ -1,0 +1,70 @@
+==== USERS ====
+
+CREATE TABLE users(
+	id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	fullname VARCHAR(150) NOT NULL,
+	email VARCHAR(200) UNIQUE NOT NULL,
+	password_hash VARCHAR(255) NOT NULL,
+	number VARCHAR(15) UNIQUE NOT NULL,
+	user_type VARCHAR(100) NOT NULL DEFAULT 'seller',
+	address TEXT NOT NULL,
+	is_active BOOLEAN NOT NULL DEFAULT TRUE,
+	last_login TIMESTAMPTZ DEFAULT NOW(),
+	created_at TIMESTAMPTZ DEFAULT NOW()
+)
+
+==== REFRESHTOKENS ====
+
+CREATE TABLE refreshtokens(
+	id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	userid BIGINT,
+	refreshtoken_hash VARCHAR(300) UNIQUE NOT NULL,
+	expires TIMESTAMPTZ NOT NULL,
+	created_at TIMESTAMPTZ DEFAULT NOW(),
+
+
+	CONSTRAINT refreshtoken_to_users_fk
+		FOREIGN KEY (userid) REFERENCES users(id) ON DELETE CASCADE
+)
+
+==== emailverifing ====
+
+CREATE TABLE emailverifing(
+	id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	email VARCHAR(200) NOT NULL,
+	code_hash VARCHAR(256) NOT NULL,
+	expires_time TIMESTAMPTZ DEFAULT NOW(),
+	verify_attempts INT NOT NULL DEFAULT 1,
+	ban_until TIMESTAMPTZ DEFAULT NOW(),
+	send_count INT NOT NULL DEFAULT 0,
+	laste_send_at TIMESTAMPTZ DEFAULT NOW(),
+	is_code_correct BOOLEAN DEFAULT false,
+	created_at TIMESTAMPTZ DEFAULT NOW()
+)
+
+==== ban ====
+
+CREATE TABLE ban(
+	id BIGINT GENERATED ALWAYS AS IDENTITY PRIMARY KEY,
+	user_id BIGINT UNIQUE NOT NULL,
+	ban_by_user BIGINT NOT NULL,
+	number VARCHAR(15) UNIQUE NOT NULL,
+	reason TEXT,
+	ban_at TIMESTAMPTZ DEFAULT NOW() NOT NULL,
+	ban_reqs INT NOT NULL DEFAULT 1 CHECK (ban_reqs >= 1),
+	final_ban BOOLEAN DEFAULT FALSE,
+
+
+	CONSTRAINT fk_userid
+		FOREIGN KEY (user_id) REFERENCES users(id) ON DELETE CASCADE,
+	CONSTRAINT fk_ban_by_userid
+		FOREIGN KEY (ban_by_user) REFERENCES users(id) 
+)
+
+
+
+
+
+
+
+
